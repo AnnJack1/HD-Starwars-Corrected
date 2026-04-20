@@ -1,54 +1,61 @@
 import React, { useEffect, useState } from "react";
 import {
-  FlatList,
-  StyleSheet,
-  View,
-  TextInput,
   Modal,
-  Text,
   Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
-import StarWarsCard from "../components/StarWarsCard";
+import LazyImage from "../components/LazyImage";
+import Swipeable from "../components/Swipeable";
 
 export default function Planets() {
   const [planets, setPlanets] = useState<any[]>([]);
   const [searchText, setSearchText] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
+  const [selectedItem, setSelectedItem] = useState("");
 
   useEffect(() => {
     fetch("https://www.swapi.tech/api/planets")
       .then((response) => response.json())
-      .then((data) => setPlanets(data.results))
-      .catch((error) => console.error(error));
+      .then((data) => setPlanets(data.results));
   }, []);
 
   return (
     <View style={styles.container}>
+      <LazyImage
+        source={{
+          uri: "https://bigthink.com/wp-content/uploads/2021/11/https___blogs-images.forbes.com_startswithabang_files_2019_03_NASA-Dana-Berry-e1711556875766.jpg"
+        }}
+        style={{ width: "100%", height: 200 }}
+      />
+
       <TextInput
         style={styles.input}
         placeholder="Search planets"
         value={searchText}
         onChangeText={setSearchText}
-        onSubmitEditing={() => setModalVisible(true)}
       />
 
-      <FlatList
-        data={planets}
-        keyExtractor={(item) => item.uid}
-        renderItem={({ item }) => (
-          <StarWarsCard
-            title={item.name}
-            subtitle="Planet"
+      <ScrollView>
+        {planets.map((item) => (
+          <Swipeable
+            key={item.uid}
+            name={item.name}
+            onSwipe={() => {
+              setSelectedItem(item.name);
+              setModalVisible(true);
+            }}
           />
-        )}
-      />
+        ))}
+      </ScrollView>
 
       <Modal visible={modalVisible} transparent animationType="slide">
         <View style={styles.modalBackground}>
           <View style={styles.modalBox}>
-            <Text style={styles.modalText}>
-              Showing results for: {searchText}
-            </Text>
+            <Text style={styles.modalText}>{selectedItem}</Text>
 
             <Pressable
               style={styles.closeButton}
@@ -64,23 +71,23 @@ export default function Planets() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 16,
-  },
+  container: { flex: 1, padding: 16 },
+
   input: {
     borderWidth: 1,
     borderColor: "#ccc",
     padding: 12,
-    marginBottom: 16,
+    marginVertical: 16,
     borderRadius: 8,
   },
+
   modalBackground: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: "rgba(0,0,0,0.5)",
   },
+
   modalBox: {
     backgroundColor: "white",
     padding: 24,
@@ -88,16 +95,19 @@ const styles = StyleSheet.create({
     width: "80%",
     alignItems: "center",
   },
+
   modalText: {
     fontSize: 18,
     marginBottom: 20,
   },
+
   closeButton: {
     backgroundColor: "black",
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 8,
   },
+
   closeText: {
     color: "white",
   },
