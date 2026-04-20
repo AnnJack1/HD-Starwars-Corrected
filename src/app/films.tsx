@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import Swipeable from "../components/Swipeable";
+import LazyImage from "../components/LazyImage";
 
 export default function Films() {
   const [films, setFilms] = useState<any[]>([]);
@@ -24,6 +25,13 @@ export default function Films() {
 
   return (
     <View style={styles.container}>
+      <LazyImage
+        source={{
+          uri: "https://static.wikia.nocookie.net/starwars/images/c/cc/Star-wars-logo-new-tall.jpg"
+        }}
+        style={{ width: "100%", height: 200 }}
+      />
+
       <TextInput
         style={styles.input}
         placeholder="Search films"
@@ -69,7 +77,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#ccc",
     padding: 12,
-    marginBottom: 16,
+    marginVertical: 16,
     borderRadius: 8,
   },
 

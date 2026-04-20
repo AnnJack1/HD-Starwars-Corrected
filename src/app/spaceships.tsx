@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import Swipeable from "../components/Swipeable";
+import LazyImage from "../components/LazyImage";
 
 export default function Spaceships() {
   const [ships, setShips] = useState<any[]>([]);
@@ -19,11 +20,18 @@ export default function Spaceships() {
   useEffect(() => {
     fetch("https://www.swapi.tech/api/starships")
       .then((response) => response.json())
-      .then((data) => setShips(data.results));
+      .then((data) => setShips(data.results || []));
   }, []);
 
   return (
     <View style={styles.container}>
+      <LazyImage
+        source={{
+          uri: "https://images.unsplash.com/photo-1517976547714-720226b864c1",
+        }}
+        style={{ width: "100%", height: 200 }}
+      />
+
       <TextInput
         style={styles.input}
         placeholder="Search spaceships"
@@ -32,7 +40,7 @@ export default function Spaceships() {
       />
 
       <ScrollView>
-        {ships.map((item) => (
+        {ships.map((item: any) => (
           <Swipeable
             key={item.uid}
             name={item.name}
@@ -69,7 +77,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#ccc",
     padding: 12,
-    marginBottom: 16,
+    marginVertical: 16,
     borderRadius: 8,
   },
 
