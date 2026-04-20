@@ -1,11 +1,16 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
-  ScrollView,
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
+import Animated, {
+    useAnimatedStyle,
+    useSharedValue,
+    withTiming,
+} from "react-native-reanimated";
 
 type Props = {
   name: string;
@@ -13,6 +18,18 @@ type Props = {
 };
 
 export default function Swipeable({ name, onSwipe }: Props) {
+  const opacity = useSharedValue(0);
+
+  useEffect(() => {
+    opacity.value = withTiming(1, { duration: 600 });
+  }, []);
+
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      opacity: opacity.value,
+    };
+  });
+
   const handleScroll = (event: any) => {
     const x = event.nativeEvent.contentOffset.x;
 
@@ -22,21 +39,23 @@ export default function Swipeable({ name, onSwipe }: Props) {
   };
 
   return (
-    <View style={styles.container}>
-      <ScrollView
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
-      >
-        <TouchableOpacity style={styles.item}>
-          <Text style={styles.text}>{name}</Text>
-        </TouchableOpacity>
+    <Animated.View style={animatedStyle}>
+      <View style={styles.container}>
+        <ScrollView
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+        >
+          <TouchableOpacity style={styles.item}>
+            <Text style={styles.text}>{name}</Text>
+          </TouchableOpacity>
 
-        <View style={styles.hidden} />
-      </ScrollView>
-    </View>
+          <View style={styles.hidden} />
+        </ScrollView>
+      </View>
+    </Animated.View>
   );
 }
 
