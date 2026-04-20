@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
-  FlatList,
+  ScrollView,
   StyleSheet,
   View,
   TextInput,
@@ -8,12 +8,13 @@ import {
   Text,
   Pressable,
 } from "react-native";
-import StarWarsCard from "../components/StarWarsCard";
+import Swipeable from "../components/Swipeable";
 
 export default function Planets() {
   const [planets, setPlanets] = useState<any[]>([]);
   const [searchText, setSearchText] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
+  const [selectedItem, setSelectedItem] = useState("");
 
   useEffect(() => {
     fetch("https://www.swapi.tech/api/planets")
@@ -29,26 +30,25 @@ export default function Planets() {
         placeholder="Search planets"
         value={searchText}
         onChangeText={setSearchText}
-        onSubmitEditing={() => setModalVisible(true)}
       />
 
-      <FlatList
-        data={planets}
-        keyExtractor={(item) => item.uid}
-        renderItem={({ item }) => (
-          <StarWarsCard
-            title={item.name}
-            subtitle="Planet"
+      <ScrollView>
+        {planets.map((item) => (
+          <Swipeable
+            key={item.uid}
+            name={item.name}
+            onSwipe={() => {
+              setSelectedItem(item.name);
+              setModalVisible(true);
+            }}
           />
-        )}
-      />
+        ))}
+      </ScrollView>
 
       <Modal visible={modalVisible} transparent animationType="slide">
         <View style={styles.modalBackground}>
           <View style={styles.modalBox}>
-            <Text style={styles.modalText}>
-              Showing results for: {searchText}
-            </Text>
+            <Text style={styles.modalText}>{selectedItem}</Text>
 
             <Pressable
               style={styles.closeButton}

@@ -1,17 +1,18 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, Pressable } from "react-native";
 
 type Props = {
   title: string;
   subtitle?: string;
+  onPress?: () => void;
 };
 
-export default function StarWarsCard({ title, subtitle }: Props) {
+export default function StarWarsCard({ title, subtitle, onPress }: Props) {
   return (
-    <View style={styles.card}>
+    <Pressable onPress={onPress} style={styles.card}>
       <Text style={styles.title}>{title}</Text>
       {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
-    </View>
+    </Pressable>
   );
 }
 
