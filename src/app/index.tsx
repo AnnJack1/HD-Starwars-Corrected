@@ -1,8 +1,26 @@
+import NetInfo from '@react-native-community/netinfo';
+import { useEffect, useState } from 'react';
 import { Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
 
 export default function HomeScreen() {
+  const [isConnected, setIsConnected] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener(state => {
+      setIsConnected(state.isConnected ?? false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
   return (
     <View style={styles.container}>
+      {!isConnected && (
+        <Text style={styles.offlineText}>
+          It looks like your internet is taking a break. Please check your connection.
+        </Text>
+      )}
+
       <View style={styles.row}>
         <View style={styles.column}>
           <View style={styles.box}><Text>#1</Text></View>
@@ -34,6 +52,15 @@ const styles = StyleSheet.create({
       ios: { paddingTop: 20 },
       android: { paddingTop: StatusBar.currentHeight },
     }),
+  },
+
+  offlineText: {
+    color: 'white',
+    backgroundColor: 'red',
+    textAlign: 'center',
+    padding: 10,
+    fontWeight: 'bold',
+    fontSize: 16,
   },
 
   row: {
