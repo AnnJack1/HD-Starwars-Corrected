@@ -1,21 +1,30 @@
+import NetInfo from "@react-native-community/netinfo";
 import React, { useEffect, useState } from "react";
 import {
-  ScrollView,
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
-import Swipeable from "../components/Swipeable";
 import LazyImage from "../components/LazyImage";
+import Swipeable from "../components/Swipeable";
 
 export default function Films() {
   const [films, setFilms] = useState<any[]>([]);
   const [searchText, setSearchText] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedItem, setSelectedItem] = useState("");
+  const [isConnected, setIsConnected] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      setIsConnected(state.isConnected ?? false);
+    });
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     fetch("https://www.swapi.tech/api/films")
@@ -25,6 +34,12 @@ export default function Films() {
 
   return (
     <View style={styles.container}>
+      {!isConnected && (
+        <Text style={styles.offlineText}>
+          It looks like your internet is taking a break. Please check your connection.
+        </Text>
+      )}
+
       <LazyImage
         source={{
           uri: "https://static.wikia.nocookie.net/starwars/images/c/cc/Star-wars-logo-new-tall.jpg"
@@ -72,6 +87,15 @@ export default function Films() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
+
+  offlineText: {
+    color: "white",
+    backgroundColor: "red",
+    textAlign: "center",
+    padding: 10,
+    fontWeight: "bold",
+    fontSize: 16,
+  },
 
   input: {
     borderWidth: 1,

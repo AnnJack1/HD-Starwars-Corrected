@@ -8,6 +8,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import NetInfo from "@react-native-community/netinfo";
 import Swipeable from "../components/Swipeable";
 import LazyImage from "../components/LazyImage";
 
@@ -16,6 +17,14 @@ export default function Spaceships() {
   const [searchText, setSearchText] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedItem, setSelectedItem] = useState("");
+  const [isConnected, setIsConnected] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      setIsConnected(state.isConnected ?? false);
+    });
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     fetch("https://www.swapi.tech/api/starships")
@@ -25,6 +34,12 @@ export default function Spaceships() {
 
   return (
     <View style={styles.container}>
+      {!isConnected && (
+        <Text style={styles.offlineText}>
+          It looks like your internet is taking a break. Please check your connection.
+        </Text>
+      )}
+
       <LazyImage
         source={{
           uri: "https://images.unsplash.com/photo-1517976547714-720226b864c1",
@@ -56,7 +71,6 @@ export default function Spaceships() {
         <View style={styles.modalBackground}>
           <View style={styles.modalBox}>
             <Text style={styles.modalText}>{selectedItem}</Text>
-
             <Pressable
               style={styles.closeButton}
               onPress={() => setModalVisible(false)}
@@ -72,6 +86,15 @@ export default function Spaceships() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
+
+  offlineText: {
+    color: "white",
+    backgroundColor: "red",
+    textAlign: "center",
+    padding: 10,
+    fontWeight: "bold",
+    fontSize: 16,
+  },
 
   input: {
     borderWidth: 1,

@@ -1,3 +1,4 @@
+import NetInfo from "@react-native-community/netinfo";
 import React, { useEffect, useState } from "react";
 import {
   Modal,
@@ -16,6 +17,15 @@ export default function Planets() {
   const [searchText, setSearchText] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedItem, setSelectedItem] = useState("");
+  const [isConnected, setIsConnected] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      setIsConnected(state.isConnected ?? false);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     fetch("https://www.swapi.tech/api/planets")
@@ -25,6 +35,12 @@ export default function Planets() {
 
   return (
     <View style={styles.container}>
+      {!isConnected && (
+        <Text style={styles.offlineText}>
+          It looks like your internet is taking a break. Please check your connection.
+        </Text>
+      )}
+
       <LazyImage
         source={{
           uri: "https://bigthink.com/wp-content/uploads/2021/11/https___blogs-images.forbes.com_startswithabang_files_2019_03_NASA-Dana-Berry-e1711556875766.jpg"
@@ -72,6 +88,15 @@ export default function Planets() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
+
+  offlineText: {
+    color: "white",
+    backgroundColor: "red",
+    textAlign: "center",
+    padding: 10,
+    fontWeight: "bold",
+    fontSize: 16,
+  },
 
   input: {
     borderWidth: 1,
