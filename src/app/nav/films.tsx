@@ -9,11 +9,11 @@ import {
   TextInput,
   View,
 } from "react-native";
-import LazyImage from "../components/LazyImage";
-import Swipeable from "../components/Swipeable";
+import LazyImage from "../../components/LazyImage";
+import Swipeable from "../../components/Swipeable";
 
-export default function Planets() {
-  const [planets, setPlanets] = useState<any[]>([]);
+export default function Films() {
+  const [films, setFilms] = useState<any[]>([]);
   const [searchText, setSearchText] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedItem, setSelectedItem] = useState("");
@@ -23,14 +23,13 @@ export default function Planets() {
     const unsubscribe = NetInfo.addEventListener((state) => {
       setIsConnected(state.isConnected ?? false);
     });
-
     return () => unsubscribe();
   }, []);
 
   useEffect(() => {
-    fetch("https://www.swapi.tech/api/planets")
+    fetch("https://www.swapi.tech/api/films")
       .then((response) => response.json())
-      .then((data) => setPlanets(data.results));
+      .then((data) => setFilms(data.result));
   }, []);
 
   return (
@@ -43,25 +42,26 @@ export default function Planets() {
 
       <LazyImage
         source={{
-          uri: "https://bigthink.com/wp-content/uploads/2021/11/https___blogs-images.forbes.com_startswithabang_files_2019_03_NASA-Dana-Berry-e1711556875766.jpg"
+          uri: "https://static.wikia.nocookie.net/starwars/images/c/cc/Star-wars-logo-new-tall.jpg"
         }}
         style={{ width: "100%", height: 200 }}
       />
 
       <TextInput
         style={styles.input}
-        placeholder="Search planets"
+        placeholder="Search films"
+        placeholderTextColor="#888"
         value={searchText}
         onChangeText={setSearchText}
       />
 
-      <ScrollView>
-        {planets.map((item) => (
+      <ScrollView contentContainerStyle={{ backgroundColor: "#0d0d0d" }}>
+        {films.map((item) => (
           <Swipeable
             key={item.uid}
-            name={item.name}
+            name={`${item.properties.title} (Episode ${item.properties.episode_id})`}
             onSwipe={() => {
-              setSelectedItem(item.name);
+              setSelectedItem(item.properties.title);
               setModalVisible(true);
             }}
           />
@@ -87,7 +87,11 @@ export default function Planets() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
+  container: {
+    flex: 1,
+    padding: 16,
+    backgroundColor: "#0d0d0d",
+  },
 
   offlineText: {
     color: "white",
@@ -100,10 +104,12 @@ const styles = StyleSheet.create({
 
   input: {
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: "#2a2a2a",
+    backgroundColor: "#161616",
+    color: "white",
     padding: 12,
     marginVertical: 16,
-    borderRadius: 8,
+    borderRadius: 10,
   },
 
   modalBackground: {
@@ -114,7 +120,7 @@ const styles = StyleSheet.create({
   },
 
   modalBox: {
-    backgroundColor: "white",
+    backgroundColor: "#161616",
     padding: 24,
     borderRadius: 12,
     width: "80%",
@@ -124,16 +130,18 @@ const styles = StyleSheet.create({
   modalText: {
     fontSize: 18,
     marginBottom: 20,
+    color: "white",
   },
 
   closeButton: {
-    backgroundColor: "black",
+    backgroundColor: "#FFE81F",
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 8,
   },
 
   closeText: {
-    color: "white",
+    color: "black",
+    fontWeight: "bold",
   },
 });

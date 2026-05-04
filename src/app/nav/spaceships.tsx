@@ -1,16 +1,16 @@
+import NetInfo from "@react-native-community/netinfo";
 import React, { useEffect, useState } from "react";
 import {
-  ScrollView,
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
-import NetInfo from "@react-native-community/netinfo";
-import Swipeable from "../components/Swipeable";
-import LazyImage from "../components/LazyImage";
+import LazyImage from "../../components/LazyImage";
+import Swipeable from "../../components/Swipeable";
 
 export default function Spaceships() {
   const [ships, setShips] = useState<any[]>([]);
@@ -50,11 +50,12 @@ export default function Spaceships() {
       <TextInput
         style={styles.input}
         placeholder="Search spaceships"
+        placeholderTextColor="#888"
         value={searchText}
         onChangeText={setSearchText}
       />
 
-      <ScrollView>
+      <ScrollView contentContainerStyle={{ backgroundColor: "#0d0d0d" }}>
         {ships.map((item: any) => (
           <Swipeable
             key={item.uid}
@@ -85,7 +86,11 @@ export default function Spaceships() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
+  container: {
+    flex: 1,
+    padding: 16,
+    backgroundColor: "#0d0d0d",
+  },
 
   offlineText: {
     color: "white",
@@ -98,10 +103,12 @@ const styles = StyleSheet.create({
 
   input: {
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: "#2a2a2a",
+    backgroundColor: "#161616",
+    color: "white",
     padding: 12,
     marginVertical: 16,
-    borderRadius: 8,
+    borderRadius: 10,
   },
 
   modalBackground: {
@@ -112,7 +119,7 @@ const styles = StyleSheet.create({
   },
 
   modalBox: {
-    backgroundColor: "white",
+    backgroundColor: "#161616",
     padding: 24,
     borderRadius: 12,
     width: "80%",
@@ -122,16 +129,18 @@ const styles = StyleSheet.create({
   modalText: {
     fontSize: 18,
     marginBottom: 20,
+    color: "white",
   },
 
   closeButton: {
-    backgroundColor: "black",
+    backgroundColor: "#FFE81F",
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 8,
   },
 
   closeText: {
-    color: "white",
+    color: "black",
+    fontWeight: "bold",
   },
 });

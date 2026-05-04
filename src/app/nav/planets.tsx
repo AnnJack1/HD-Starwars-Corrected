@@ -1,4 +1,5 @@
 import NetInfo from "@react-native-community/netinfo";
+import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
   Modal,
@@ -9,27 +10,30 @@ import {
   TextInput,
   View,
 } from "react-native";
-import LazyImage from "../components/LazyImage";
-import Swipeable from "../components/Swipeable";
+import LazyImage from "../../components/LazyImage";
+import Swipeable from "../../components/Swipeable";
 
-export default function Films() {
-  const [films, setFilms] = useState<any[]>([]);
+export default function Planets() {
+  const [planets, setPlanets] = useState<any[]>([]);
   const [searchText, setSearchText] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedItem, setSelectedItem] = useState("");
   const [isConnected, setIsConnected] = useState(true);
 
+  const router = useRouter();
+
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((state) => {
       setIsConnected(state.isConnected ?? false);
     });
+
     return () => unsubscribe();
   }, []);
 
   useEffect(() => {
-    fetch("https://www.swapi.tech/api/films")
+    fetch("https://www.swapi.tech/api/planets")
       .then((response) => response.json())
-      .then((data) => setFilms(data.result));
+      .then((data) => setPlanets(data.results));
   }, []);
 
   return (
@@ -42,27 +46,26 @@ export default function Films() {
 
       <LazyImage
         source={{
-          uri: "https://static.wikia.nocookie.net/starwars/images/c/cc/Star-wars-logo-new-tall.jpg"
+          uri: "https://bigthink.com/wp-content/uploads/2021/11/https___blogs-images.forbes.com_startswithabang_files_2019_03_NASA-Dana-Berry-e1711556875766.jpg"
         }}
         style={{ width: "100%", height: 200 }}
       />
 
       <TextInput
         style={styles.input}
-        placeholder="Search films"
+        placeholder="Search planets"
+        placeholderTextColor="#888"
         value={searchText}
         onChangeText={setSearchText}
       />
 
-      <ScrollView>
-        {films.map((item) => (
+      <ScrollView contentContainerStyle={{ backgroundColor: "#0d0d0d" }}>
+        {planets.map((item) => (
           <Swipeable
             key={item.uid}
-            name={`${item.properties.title} (Episode ${item.properties.episode_id})`}
-            onSwipe={() => {
-              setSelectedItem(item.properties.title);
-              setModalVisible(true);
-            }}
+            name={item.name}
+            onPress={() => router.push(`/details?url=${item.url}`)}
+            onSwipe={() => router.push(`/details?url=${item.url}`)}
           />
         ))}
       </ScrollView>
@@ -86,7 +89,11 @@ export default function Films() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
+  container: {
+    flex: 1,
+    padding: 16,
+    backgroundColor: "#0d0d0d",
+  },
 
   offlineText: {
     color: "white",
@@ -99,10 +106,12 @@ const styles = StyleSheet.create({
 
   input: {
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: "#2a2a2a",
+    backgroundColor: "#161616",
+    color: "white",
     padding: 12,
     marginVertical: 16,
-    borderRadius: 8,
+    borderRadius: 10,
   },
 
   modalBackground: {
@@ -113,7 +122,7 @@ const styles = StyleSheet.create({
   },
 
   modalBox: {
-    backgroundColor: "white",
+    backgroundColor: "#161616",
     padding: 24,
     borderRadius: 12,
     width: "80%",
@@ -123,16 +132,18 @@ const styles = StyleSheet.create({
   modalText: {
     fontSize: 18,
     marginBottom: 20,
+    color: "white",
   },
 
   closeButton: {
-    backgroundColor: "black",
+    backgroundColor: "#FFE81F",
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 8,
   },
 
   closeText: {
-    color: "white",
+    color: "black",
+    fontWeight: "bold",
   },
 });

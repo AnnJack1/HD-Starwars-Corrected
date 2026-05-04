@@ -1,23 +1,24 @@
 import React, { useEffect } from "react";
 import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import Animated, {
-    useAnimatedStyle,
-    useSharedValue,
-    withTiming,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
 } from "react-native-reanimated";
 
 type Props = {
   name: string;
   onSwipe: () => void;
+  onPress?: () => void;
 };
 
-export default function Swipeable({ name, onSwipe }: Props) {
+export default function Swipeable({ name, onSwipe, onPress }: Props) {
   const opacity = useSharedValue(0);
 
   useEffect(() => {
@@ -42,13 +43,12 @@ export default function Swipeable({ name, onSwipe }: Props) {
     <Animated.View style={animatedStyle}>
       <View style={styles.container}>
         <ScrollView
-          horizontal
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           onScroll={handleScroll}
           scrollEventThrottle={16}
         >
-          <TouchableOpacity style={styles.item}>
+          <TouchableOpacity style={styles.item} onPress={onPress}>
             <Text style={styles.text}>{name}</Text>
           </TouchableOpacity>
 
@@ -61,19 +61,22 @@ export default function Swipeable({ name, onSwipe }: Props) {
 
 const styles = StyleSheet.create({
   container: {
-    marginVertical: 8,
+    marginVertical: 6,
   },
   item: {
-    width: 300,
+    width: "100%",
     padding: 16,
-    backgroundColor: "#1f1f1f",
-    borderRadius: 10,
+    backgroundColor: "#161616",
+    borderRadius: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: "#FFE81F",
   },
   text: {
     color: "white",
     fontSize: 16,
+    fontWeight: "500",
   },
   hidden: {
-    width: 300,
+    width: "100%",
   },
 });
