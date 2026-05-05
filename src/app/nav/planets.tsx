@@ -36,6 +36,10 @@ export default function Planets() {
       .then((data) => setPlanets(data.results));
   }, []);
 
+  const filteredPlanets = planets.filter((item) =>
+    item.name.toLowerCase().includes(searchText.toLowerCase())
+  );
+
   return (
     <View style={styles.container}>
       {!isConnected && (
@@ -60,7 +64,7 @@ export default function Planets() {
       />
 
       <ScrollView contentContainerStyle={{ backgroundColor: "#0d0d0d" }}>
-        {planets.map((item) => (
+        {filteredPlanets.map((item) => (
           <Swipeable
             key={item.uid}
             name={item.name}

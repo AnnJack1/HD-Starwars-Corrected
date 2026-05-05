@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Image, StyleSheet, StyleProp, ImageStyle } from "react-native";
+import { Image, ImageStyle, StyleProp, StyleSheet, View } from "react-native";
 
 type Props = {
   source: any;

@@ -32,6 +32,10 @@ export default function Films() {
       .then((data) => setFilms(data.result));
   }, []);
 
+  const filteredFilms = films.filter((item) =>
+    item.properties.title.toLowerCase().includes(searchText.toLowerCase())
+  );
+
   return (
     <View style={styles.container}>
       {!isConnected && (
@@ -56,7 +60,7 @@ export default function Films() {
       />
 
       <ScrollView contentContainerStyle={{ backgroundColor: "#0d0d0d" }}>
-        {films.map((item) => (
+        {filteredFilms.map((item) => (
           <Swipeable
             key={item.uid}
             name={`${item.properties.title} (Episode ${item.properties.episode_id})`}

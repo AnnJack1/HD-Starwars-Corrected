@@ -32,6 +32,10 @@ export default function Spaceships() {
       .then((data) => setShips(data.results || []));
   }, []);
 
+  const filteredShips = ships.filter((item) =>
+    item.name.toLowerCase().includes(searchText.toLowerCase())
+  );
+
   return (
     <View style={styles.container}>
       {!isConnected && (
@@ -56,7 +60,7 @@ export default function Spaceships() {
       />
 
       <ScrollView contentContainerStyle={{ backgroundColor: "#0d0d0d" }}>
-        {ships.map((item: any) => (
+        {filteredShips.map((item: any) => (
           <Swipeable
             key={item.uid}
             name={item.name}
